@@ -1,350 +1,816 @@
-#include <iostream>
-#include <fstream>
-#include <string>
-#include <vector>
-#include <regex>
-#include <algorithm>
-#include <numeric>
-#include <random>
-#include <cctype>
-#include <sstream>
-#include <cstdlib>
-#include <unordered_map>
+1) ________ refers to the process of monitoring, comparing, and correcting work performance.
+A) Controlling
+B) Checking
+C) Measuring
+D) Verifying
+Answer:  A
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.1: Explain the nature and importance of control
+Classification:  Concept
 
-using namespace std;
+2) ________ is the final step in the management process, which provides a critical link back to ________.
+A) Organizing; planning
+B) Planning; controlling
+C) Controlling; planning
+D) Leading; organizing
+Answer:  C
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.1: Explain the nature and importance of control
+Classification:  Concept
 
-// Adjust to your terminal width
-const int TERM_WIDTH = 80;
+3) Which of the following management responsibilities determines if organizational goals are being achieved?
+A) designing the organization's structure
+B) motivating employees
+C) formulating business strategy
+D) measuring firm performance
+Answer:  D
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.1: Explain the nature and importance of control
+Classification:  Concept
 
-// ---- Data structure for a question ----
-struct Question {
-    int number;
-    string text;              // question text (without "1)")
-    vector<string> choices;   // lines like "A) ...", "B) ...", etc.
-    char answer;              // 'A'..'D' (or other single letters if needed)
-};
+ 
+4) Which of the following observations best explains why the control function is important?
+A) An effective control system includes employee empowerment.
+B) An effective control system assures that the organization will meet or exceed its goals.
+C) An effective control system is the only way managers know whether organizational goals are being met.
+D) Organizational strategies are formed during the controlling stage.
+Answer:  C
+Diff: 3
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.1: Explain the nature and importance of control
+Classification:  Concept
+5) Statco, Inc., has struggled to meet projected revenues for each of the past ten quarters. The firm hired Mark Adams to design a control system and offer suggestions to improve the firm's performance.  Which of the following is a key activity that the proposed control system should perform?
+A) organizational planning
+B) organizational structuring
+C) performance measurement
+D) corporate governance
+Answer:  C
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.1: Explain the nature and importance of control
+Classification:  Application
 
-// ---- Utility: clear screen ----
-void clearScreen() {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
-}
 
-// ---- Word wrapping ----
-vector<string> wrap_text(const string& text, int maxWidth) {
-    vector<string> lines;
-    istringstream iss(text);
-    string word;
-    string line;
+10) The control process assumes that ________.
+A) feedback is the only way to improve performance
+B) managers will be aware of the actions and activities of their employees
+C) performance standards are already in place
+D) employee monitoring costs are part and parcel of doing business
+Answer:  C
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
 
-    while (iss >> word) {
-        if (line.empty()) {
-            line = word;
-        } else {
-            if ((int)line.size() + 1 + (int)word.size() <= maxWidth) {
-                line += " " + word;
-            } else {
-                lines.push_back(line);
-                line = word;
-            }
-        }
-    }
+11) The first step in the control process is ________.
+A) setting the desired standards
+B) measuring actual performance
+C) comparing performance against expectations
+D) enforcing managerial control
+Answer:  B
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
+12) Which of the following sources of information for measuring performance is subject to personal biases, time consuming, and obtrusive?
+A) oral reports
+B) personal observations
+C) statistical reports
+D) written reports
+Answer:  B
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
 
-    if (!line.empty()) {
-        lines.push_back(line);
-    }
+13) Annette is watching her new employee as he executes the steps in making French fries.  Her purpose is to make sure he follows the instructions exactly as given.  Annette is using ________.
+A) personal observation
+B) statistical reports
+C) mentoring
+D) nonverbal feedback
+Answer:  A
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
 
-    return lines;
-}
+14) Which of the following is one of the main advantages of using statistical reports as the source of information?
+A) Statistical reports can be used to obtain firsthand knowledge.
+B) Unfiltered information can be obtained using statistical reports.
+C) Statistical reports are effective for showing relationships.
+D) Statistical reports provide unbiased information.
+Answer:  C
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
 
-// ---- Center one line ----
-string center_line(const string& s) {
-    if ((int)s.size() >= TERM_WIDTH) return s;
-    int padding = (TERM_WIDTH - static_cast<int>(s.size())) / 2;
-    return string(padding, ' ') + s;
-}
+15) Andrew prefers to get his performance data in the form of charts and graphs.  Andrew prefers ________.
+A) personal observations
+B) statistical reports
+C) oral reports
+D) written reports
+Answer:  B
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
+16) Mark wants to use a tool which is easy to visualize and effective for showing relationships. Which of the following tools is best suited for this?
+A) benchmarking
+B) balanced scorecard
+C) written reports
+D) statistical reports
+Answer:  D
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
 
-// ---- Print block centered (with wrapping) ----
-void print_centered_wrapped(const string& text) {
-    int wrapWidth = TERM_WIDTH - 4;
-    vector<string> wrapped = wrap_text(text, wrapWidth);
-    for (const auto& line : wrapped) {
-        cout << center_line(line) << '\n';
-    }
-}
+17) Which of the following sources usually provides filtered information which cannot be documented?
+A) oral reports
+B) personal observations
+C) online reports
+D) written reports
+Answer:  A
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
 
-// ---- Print block left-indented (with wrapping) ----
-void print_left_wrapped(const string& text, int indent = 4) {
-    int wrapWidth = TERM_WIDTH - indent - 2; // a little margin on the right
-    vector<string> wrapped = wrap_text(text, wrapWidth);
-    string pad(indent, ' ');
-    for (const auto& line : wrapped) {
-        cout << pad << line << '\n';
-    }
-}
+18) Brenda is always ready with a story to tell about performance in her area.  Unfortunately, Brenda sometimes leaves out important facts and makes statements that cannot be corroborated.  Brenda is delivering ________.
+A) personal observations
+B) statistical reports
+C) oral reports
+D) written reports
+Answer:  C
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
 
-// ---- Run quiz on a given set of question indices ----
-void run_quiz_on_indices(const vector<int>& initialIndices,
-                         const vector<Question>& questions,
-                         mt19937& gen) {
-    if (initialIndices.empty()) {
-        cout << "\n" << center_line("No questions selected.") << "\n\n";
-        cout << center_line("Press ENTER to return to menu...");
-        string tmp;
-        getline(cin, tmp);
-        return;
-    }
+ 
+19) Which of the following sources provides information which is comprehensive, formal, and easy to file and retrieve?
+A) oral reports
+B) personal observations
+C) online reports
+D) written reports
+Answer:  D
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
+20) At the end of every month, the accounting department submits a balance sheet, statement of profit and loss, and cash flow statement to the senior management team.  These are all ________.
+A) personal observations
+B) statistical reports
+C) oral reports
+D) written reports
+Answer:  D
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
 
-    vector<int> current = initialIndices;
+21) The comparing step in the control process determines ________.
+A) a company's relative position in the industry in terms of the standards used
+B) a company's relative position in the industry in terms of performance variances
+C) the variation between actual performance and an external benchmark from a noncompetitor
+D) the variation between actual performance and the standard
+Answer:  D
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
 
-    while (!current.empty()) {
-        shuffle(current.begin(), current.end(), gen);
-        vector<int> wrong;
+22) Managers should use subjective measures when ________.
+A) work activities cannot be expressed in quantifiable terms
+B) work activities are critical to the organization
+C) organizational processes and activities are complex
+D) employee attitudes are at stake
+Answer:  A
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
 
-        int totalInRound = static_cast<int>(current.size());
-        int remainingInRound = totalInRound;
+ 
+23) For which of the following is a subjective measure most appropriate?
+A) level of satisfaction of patient care in a hospital
+B) degree of improvement in closing sales in a real estate brokerage
+C) quality of a water supply
+D) reduction of waste in a manufacturing process
+Answer:  A
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
+24) ________ corrects the problem at once to get performance back on track.
+A) Basic corrective action
+B) Immediate corrective action
+C) Verbal feedback
+D) Disciplinary action
+Answer:  B
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
 
-        for (int idx : current) {
-            clearScreen();
+25) "No, James, you must start the timer after you lower the French fry basket into the fryer, not before."  This supervisor is using ________.
+A) basic corrective action
+B) disciplinary action
+C) immediate corrective action
+D) delayed corrective action
+Answer:  C
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
 
-            const Question& q = questions[idx];
+26) If a manager investigates how and why performance has deviated beyond the acceptable range of variation, and then corrects the source of the deviation, she is using ________.
+A) feedback control
+B) immediate corrective action
+C) basic corrective action
+D) concurrent control
+Answer:  C
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
 
-            cout << "\n\n";
-            // show how many questions are left in THIS round
-            {
-                ostringstream prog;
-                prog << "Questions left this round: "
-                     << remainingInRound << "/" << totalInRound;
-                cout << center_line(prog.str()) << "\n\n";
-            }
+ 
+27) Mark recommends that the managers at Statco should identify how and why performance has deviated beyond the acceptable range of variation, and then correct the source of the deviation. Here, Mark is recommending ________.
+A) feedforward control
+B) immediate corrective action
+C) basic corrective action
+D) concurrent control
+Answer:  C
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
+28) Following a customer complaint, ABC Mfg. formed a problem solving team to find out why the system was producing unacceptable parts and make a recommendation to fix it.  This is an example of ________.
+A) delayed corrective action
+B) immediate corrective action
+C) basic corrective action
+D) preventive corrective action
+Answer:  C
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
 
-            string sep(40, '=');
-            cout << center_line(sep) << '\n';
+29) Managers could choose to do nothing when ________.
+A) an employee fails to attain the standard because of internal problems
+B) the difference between actual performance and standard performance is low and acceptable
+C) performance standards are acceptable, though the employees have not attained it
+D) the variance observed from the expected performance is caused due to unrealistic standards
+Answer:  B
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Concept
 
-            ostringstream title;
-            title << "Question " << q.number;
-            cout << center_line(title.str()) << '\n';
+ 
+30) The goal for the sales team at the auto dealership was to sell one new car per day every day of the month.  In August the team sold 33 cars.  What should management do?
+A) Nothing.  The deviation is insignificant.
+B) Revise the goal.  If the team sold more than the goal, obviously the goal is too low
+C) Wait.  See if the performance is duplicated next month before taking any action.
+D) Celebrate.  Any achievement beyond the goal is deserving of a celebration.
+Answer:  A
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.2: Describe the three steps in the control process
+Classification:  Application
 
-            cout << center_line(sep) << "\n\n";
+36) Which of the following refers to the overall output of goods or services produced divided by the inputs needed to generate that output?
+A) yield
+B) efficiency
+C) effectiveness
+D) productivity
+Answer:  D
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.3: Explain how organizational and employee performance are measured
+Classification:  Concept
+37) The plant superintendent wants to know the value of products per man hour.  She is concerned with ________.
+A) costs
+B) waste
+C) productivity
+D) profits
+Answer:  C
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.3: Explain how organizational and employee performance are measured
+Classification:  Application
 
-            // Question text (centered, wrapped)
-            print_centered_wrapped(q.text);
+38) Frank believes organizational effectiveness is more important to the organization than organizational productivity. What could be the rationale behind this belief?
+A) Organizational productivity is not a measure of organizational performance.
+B) Organizational effectiveness is a measure of how well the organizational goals are met.
+C) Organizational productivity is not directly related to organizational output.
+D) Organizational effectiveness is a quantitative measure of the input-output relationship.
+Answer:  B
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.3: Explain how organizational and employee performance are measured
+Classification:  Application
 
-            // Blank line between question and choices
-            cout << '\n';
+39) ________ is measured by the costs of acquiring and transforming organizational resources into outputs.
+A) Input
+B) Quality
+C) Profit
+D) Leverage
+Answer:  A
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.3: Explain how organizational and employee performance are measured
+Classification:  Concept
 
-            // Choices (left, slightly indented)
-            for (const auto& choiceLine : q.choices) {
-                print_left_wrapped(choiceLine);
-            }
+40) Which of the following is considered the easiest way to increase organizational productivity?
+A) increasing the price of outputs
+B) increasing the amount of inputs
+C) hiring more employees
+D) decreasing the value of the products
+Answer:  A
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.3: Explain how organizational and employee performance are measured
+Classification:  Concept
+41) The operations manager suggests a hike in the prices to improve productivity. However, the marketing manager rules this option out. What could be the possible reason for this?
+A) Product prices are not related to organizational productivity.
+B) Selling price is negatively correlated to organizational productivity.
+C) The industry is characterized by intense competition.
+D) Such an action would lead to reduced employee satisfaction.
+Answer:  C
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.3: Explain how organizational and employee performance are measured
+Classification:  Application
 
-            cout << "\n";
-            cout << center_line("Your answer (A/B/C/D): ");
+42) In order to increase the ratio of outputs to inputs, a manager would have to ________.
+A) decrease the selling price
+B) increase productivity
+C) increase the quality of inputs
+D) hire additional employees
+Answer:  B
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.3: Explain how organizational and employee performance are measured
+Classification:  Concept
 
-            string userInput;
-            getline(cin, userInput);
+43) Organizational ________ is a measure of how appropriate organizational goals are and how well an organization is achieving those goals.
+A) productivity
+B) effectiveness
+C) efficiency
+D) yield
+Answer:  B
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.3: Explain how organizational and employee performance are measured
+Classification:  Concept
 
-            while (userInput.empty()) {
-                cout << center_line("Please enter A, B, C, or D: ");
-                getline(cin, userInput);
-            }
+47) An organization hires additional personnel as soon as they get a major contract. The organization is using ________ control.
+A) feedforward
+B) concurrent
+C) feedback
+D) management
+Answer:  A
+Diff: 2
+AACSB:  Analytical thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Application
 
-            char userAns = toupper(static_cast<unsigned char>(userInput[0]));
+48) Contours, Inc., knows each drill bit can cut approximately 100,000 holes before the hole size is smaller than the print specification so it changes drill bits after 95,000 uses.  Contours, Inc., is using ________ control.
+A) preventive
+B) predictive
+C) feedforward
+D) concurrent
+Answer:  C
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Application
 
-            if (userAns == q.answer) {
-                cout << '\n' << center_line("CORRECT!") << '\n';
-            } else {
-                ostringstream msg;
-                msg << "WRONG! Correct answer: " << q.answer;
-                cout << '\n' << center_line(msg.str()) << '\n';
-                wrong.push_back(idx);
-            }
+ 
+49) Which of the following is considered the most desirable type of control to prevent anticipated problems?
+A) feedforward control
+B) concurrent control
+C) feedback control
+D) reactive control
+Answer:  A
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
+50) Charles wants to prevent problems before their occurrence. Which of the following is the most desirable type of control to achieve this goal?
+A) proactive control
+B) preventive control
+C) feedforward control
+D) feedback control
+Answer:  C
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Application
 
-            cout << '\n' << center_line("Press ENTER to continue...");
-            getline(cin, userInput); // pause
+51) The management control that takes place while a work activity is in progress is known as ________.
+A) feedforward control
+B) concurrent control
+C) feedback control
+D) reactive control
+Answer:  B
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-            remainingInRound--;
-        }
+ 
+52) Connor interacts directly with the employees in the work area to identify problem areas. He works with various departments to obtain a holistic idea of the business. This type of direct supervision is an example of ________ control.
+A) proactive
+B) preventive
+C) management by walking around
+D) feedback
+Answer:  C
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Application
 
-        clearScreen();
+53) Contours, Inc., quality auditors pull one part from the production line every 15 minutes.  These parts are measured against the production print; any variation that is beyond acceptable levels is reported to the machine operators.  Contours, Inc., is using ________ control.
+A) feedforward
+B) concurrent
+C) feedback
+D) concentric
+Answer:  B
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Application
+54) Management by walking around is an example of ________ control.
+A) feedback
+B) concurrent
+C) feedforward
+D) reactive
+Answer:  B
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-        if (wrong.empty()) {
-            cout << "\n\n" << center_line("Great job! You answered all selected questions correctly.") << "\n\n";
-            cout << center_line("Press ENTER to return to menu...");
-            string tmp;
-            getline(cin, tmp);
-            break;
-        } else {
-            // Show which question NUMBERS were wrong
-            cout << "\n\n" << center_line("You got the following questions wrong:") << "\n\n";
+ 
+55) ________ is when a manager in the work area interacts directly with employees to maintain supervision.
+A) Preventive maintenance
+B) Management by walking around
+C) Reactive control
+D) Feedforward control
+Answer:  B
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-            // Build a single line like: "14, 15, 16"
-            ostringstream list;
-            for (size_t i = 0; i < wrong.size(); ++i) {
-                if (i > 0) list << ", ";
-                list << questions[wrong[i]].number;
-            }
-            cout << center_line(list.str()) << "\n\n";
+56) Donald discovers major flaws in the packaging department. He consults the production manager and formulates control measures to improve packaging. Here, Donald is using the ________ control.
+A) feedback
+B) reactive
+C) concurrent
+D) feedforward
+Answer:  A
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Application
 
-            cout << center_line("Press ENTER to retry these questions...");
-            string tmp;
-            getline(cin, tmp);
+57) The ________ ratios measure an organization's ability to meet its current debt obligations.
+A) activity
+B) liquidity
+C) leverage
+D) profitability
+Answer:  B
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
+58) Which of the following ratios examines the organization's use of debt to finance its assets and its ability to meet the interest payments on the debt?
+A) liquidity ratios
+B) leverage ratios
+C) profitability
+D) activity ratios
+Answer:  B
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-            current = wrong; // next round: only wrong questions
-        }
-    }
-}
+59) Ruth, a financial consultant, determines her client's leverage ratio to be very high. What suggestion could Ruth give to help the firm reduce its leverage ratio?
+A) Increase the money supply by selling a part of its assets.
+B) Pay back part of its debts to improve the ratio.
+C) Maintain more current assets than current liabilities.
+D) Reduce the sales to total assets ratio of the firm.
+Answer:  B
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Application
 
-int main() {
-    // ---- Load questions from file ----
-    ifstream in("test.txt");
-    if (!in) {
-        cerr << "Error: could not open test.txt\n";
-        return 1;
-    }
+60) ________ ratios measure how efficiently the firm is using its assets.
+A) Liquidity
+B) Leverage
+C) Profitability
+D) Activity
+Answer:  D
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-    vector<Question> questions;
-    unordered_map<int, int> indexByNumber; // maps question number -> index in questions
+61) Elaine wants to analyze her company's ability to meet its current debt obligations. Which of the following ratios is most helpful to Ruth in analyzing this?
+A) inventory turnover ratio
+B) return on investment ratio
+C) current ratio
+D) total asset turnover ratio
+Answer:  C
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Application
+62) Which of the following ratios measures how efficiently and effectively the firm is using its assets to generate revenue?
+A) total asset turnover ratios
+B) inventory turnover ratios
+C) acid test ratio
+D) return on investment
+Answer:  D
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-    regex questionRegex(R"(^\s*(\d+)\)\s*(.*\S)\s*)");  // "1) ... "
-    regex choiceRegex(R"(^\s*([A-Z])\)\s+(.+))");       // "A) text..."
-    regex answerRegex(R"(^\s*Answer:\s*([A-Z])\s*)");   // "Answer:  C"
-    regex answerInlineRegex(R"(Answer:\s*([A-Z]))");    // Answer inside a line
+63) When data is analyzed and processed, it becomes ________.
+A) a system
+B) information
+C) fact
+D) a structure
+Answer:  B
+Diff: 1
+AACSB:  Reflective thinking; Information technology
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-    string line;
-    while (getline(in, line)) {
-        smatch qMatch;
-        if (regex_match(line, qMatch, questionRegex)) {
-            Question q;
-            q.number = stoi(qMatch[1].str());
-            q.text = qMatch[2].str();
-            q.choices.clear();
-            q.answer = '?';
+64) Raw, unanalyzed facts are called ________.
+A) data
+B) information
+C) database
+D) factoids
+Answer:  A
+Diff: 2
+AACSB:  Reflective thinking; Information technology
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-            // Read following lines for choices and answer
-            while (getline(in, line)) {
-                smatch aMatch, cMatch;
+65) Every March, Bill, who owns and operates a small retail shop, takes a large box of receipts and invoices to his accountant so the accountant can file Bill's taxes in April.  Only then does Bill know if his business has been profitable.  Bill could benefit from a(n) ________.
+A) concurrent control system
+B) balanced scorecard system
+C) inventory control system
+D) management information system
+Answer:  D
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Application
+66) The ________ approach to performance measurement was introduced as a way to evaluate organizational performance from more than just the financial perspective.
+A) market value
+B) balance sheet
+C) balanced scorecard
+D) income statement
+Answer:  C
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-                // Check if this line contains "Answer:" anywhere
-                size_t pos = line.find("Answer:");
-                if (pos != string::npos) {
-                    // Part before "Answer:" might be a choice
-                    string before = line.substr(0, pos);
-                    string ansPart = line.substr(pos);
+67) Which of the following is a performance measurement tool that looks at four areas that contribute to a company's performance?
+A) market value method
+B) economic value method
+C) balanced scorecard approach
+D) information control approach
+Answer:  C
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-                    // If "before" looks like a choice (A) ...), keep it
-                    if (regex_match(before, cMatch, choiceRegex)) {
-                        q.choices.push_back(cMatch[0].str());
-                    }
+68) ________ is the search for the best practices among competitors or noncompetitors that lead to their superior performance.
+A) Factor analysis
+B) Total quality management
+C) Market positioning
+D) Benchmarking
+Answer:  D
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.4: Describe tools used to measure organizational performance
+Classification:  Concept
 
-                    // Parse the answer from the part starting at "Answer:"
-                    if (regex_match(ansPart, aMatch, answerRegex)) {
-                        q.answer = aMatch[1].str()[0];
-                    } else if (regex_search(ansPart, aMatch, answerInlineRegex)) {
-                        q.answer = aMatch[1].str()[0];
-                    }
+78) Control techniques can be quite different for different countries. The differences are primarily in the ________.
+A) types of tasks that employees perform in various countries
+B) way employees respond to the controlling measures
+C) strategic orientation of each technique
+D) measurement and corrective action steps of the control process
+Answer:  D
+Diff: 1
+AACSB:  Reflective thinking; Diverse and multicultural work environments
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
 
-                    // Done with this question
-                    break;
-                }
+79) The earthquake/tsunami which hit Japan in March of 2011 highlights the contemporary need to design organizational controls for ________.
+A) cross-cultural differences
+B) global turmoil and disasters
+C) workplace privacy
+D) workplace safety
+Answer:  B
+Diff: 1
+AACSB:  Diverse and multicultural work environments; Application of knowledge
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Application
 
-                // If not an answer line, maybe it's a normal choice line
-                if (regex_match(line, cMatch, choiceRegex)) {
-                    q.choices.push_back(cMatch[0].str());
-                }
-                // Other lines (Diff, AACSB, etc.) are ignored
-            }
+80) Irene was quite upset to learn her employer read her e-mails.  She thought all her messages were private.  Which of the following arguments would best explain her employer's actions?
+A) Managers want to ensure company e-mail servers are not being used for personal e-mails.
+B) Managers want to be certain employees are not inadvertently passing on company secrets.
+C) Managers are looking for information that can later be used to terminate employees.
+D) Managers monitor computer usage to justify system upgrades.
+Answer:  B
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Application
 
-            if (q.answer == '?') {
-                cerr << "Warning: No answer found for question " << q.number << "\n";
-            }
+81) Fraudulent filing of expense reports is an example of ________.
+A) employee theft
+B) workplace piracy
+C) workplace violence
+D) privacy intrusion
+Answer:  A
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
+82) Cindy's elementary school-aged children brought home lists of supplies required for their classes so Cindy raided the office supplies cabinet.  Her rationale is that her employer doesn't pay her enough to buy these items.  Cindy is engaging in ________.
+A) workplace piracy
+B) employee theft
+C) equity adjustment
+D) compensation management
+Answer:  B
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Application
 
-            int idx = static_cast<int>(questions.size());
-            questions.push_back(q);
-            indexByNumber[q.number] = idx;
-        }
-    }
+83) Clinical psychologists suggest that employee theft ________.
+A) occurs primarily when there are poor management-labor relations
+B) is a symptom of poor planning and management control
+C) happens because people find ways to rationalize this behavior as correct
+D) reflects deep cultural problems in the society
+Answer:  C
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
 
-    in.close();
+84) Helen noticed employee theft has increased.  She has considered several options to deal with this loss.  Which of the following is likely to be the most effective concurrent control?
+A) Carefully screen job applicants using honesty testing.
+B) Publicly announce thefts when they are discovered.
+C) Dismiss any employee involved in theft.
+D) Publicize progress in reducing theft.
+Answer:  D
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Application
 
-    if (questions.empty()) {
-        cout << "No questions found in test.txt\n";
-        return 0;
-    }
+85) Because so many items had disappeared from the office supplies storeroom, management installed a surveillance camera to provide ________.
+A) feedforward control
+B) concurrent control
+C) feedback control
+D) evidence for prosecution
+Answer:  B
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Application
+86) Diane wants to take corrective measures to prevent future theft. Which of the following is a feedback tactic that Diane could use to control theft?
+A) use the services of professional investigators
+B) openly communicate the costs of stealing
+C) use corporate hotlines for reporting incidences
+D) educate and train employees about the policies
+Answer:  A
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Application
 
-    random_device rd;
-    mt19937 gen(rd());
+87) Factors that have been found to be linked to workplace violence include ________.
+A) too much caffeine
+B) employee stress
+C) poor employee diet
+D) poor personal hygiene
+Answer:  B
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
 
-    // ---- Main menu loop ----
-    while (true) {
-        clearScreen();
+88) Helen investigates an incident involving a shooting in her workplace.  She wants to take measures to control its effects. By doing this she is exerting ________ control over the incident.
+A) feedback
+B) concurrent
+C) reactive
+D) feedforward
+Answer:  A
+Diff: 2
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Application
 
-        cout << "\n\n";
-        cout << center_line("========================================") << "\n";
-        cout << center_line("      Multiple Choice Practice App      ") << "\n";
-        cout << center_line("========================================") << "\n\n";
+89) MegaMogul Mfg. was a very successful company about 50 years ago.  Its managers still behave today as they did back then.  They are rigid, aggressive and condescending in their communication.  Their favorites are given the easiest assignments. No one is allowed to question them.  This situation is ripe for ________.
+A) employee theft
+B) employee fraud
+C) a control system makeover
+D) workplace violence
+Answer:  D
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Application
+90) Which of the following is an example of a feedforward control measure used to control possible workplace violence?
+A) Clearly communicate the security policies to employees.
+B) Use corporate hotlines for reporting and investigating incidences.
+C) Review company policies and change, if necessary.
+D) Investigate incidences and take appropriate action.
+Answer:  A
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
 
-        cout << center_line("1) Solve random questions (all)") << "\n";
-        cout << center_line("2) Solve specified questions") << "\n";
-        cout << center_line("Q) Quit") << "\n\n";
+91) An organization communicates openly to its employees about violent incidences in the workplace and what's being done to handle them. This is an example of a ________ control strategy.
+A) feedback
+B) reactive
+C) concurrent
+D) feedforward
+Answer:  A
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
 
-        cout << center_line("Select an option: ");
+92) Which of the following is a feedforward control measure to prevent employee theft?
+A) employee assistance programs to help employees with behavioral problems
+B) thorough investigation of the incident by an external agency
+C) use of quick and decisive managerial intervention during the incident
+D) open communication about incidences and what's being done
+Answer:  A
+Diff: 3
+AACSB:  Application of knowledge
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Application
 
-        string choiceLine;
-        getline(cin, choiceLine);
-        char choice = choiceLine.empty() ? '\0'
-                                         : toupper(static_cast<unsigned char>(choiceLine[0]));
+93) The service profit chain is the service sequence from employees to customers to profit. According to this concept, the company's strategy and service delivery system determines ________.
+A) the skill development of employees
+B) how the firm performs in the short run
+C) the employee satisfaction in the company
+D) how employees serve customers
+Answer:  D
+Diff: 1
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
+94) Corporate governance ________.
+A) refers to executive governance practices in companies
+B) is a system used to govern a corporation so that the interests of corporate owners are protected
+C) is a term that refers to legal agreements made between two or more partner firms
+D) refers to the compliance of the company to applicable laws and regulations
+Answer:  B
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
 
-        if (choice == 'Q') {
-            clearScreen();
-            cout << "\n\n" << center_line("Goodbye, and good luck on your exam!") << "\n\n";
-            break;
-        } else if (choice == '1') {
-            // Mode 1: solve all questions in random order
-            vector<int> allIndices(questions.size());
-            iota(allIndices.begin(), allIndices.end(), 0);
-            run_quiz_on_indices(allIndices, questions, gen);
-        } else if (choice == '2') {
-            // Mode 2: solve specified questions
-            clearScreen();
-            cout << "\n\n";
-            cout << center_line("Enter question numbers separated by spaces") << "\n";
-            cout << center_line("Example: 1 3 5 7 10") << "\n\n";
-            cout << center_line("Your input: ");
+95) Two areas in which corporate governance is being reformed are the role of boards of directors and ________.
+A) executive bonus systems
+B) financial reporting
+C) reports to stockholders
+D) reporting to government agencies
+Answer:  B
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
 
-            string numsLine;
-            getline(cin, numsLine);
-
-            istringstream iss(numsLine);
-            int qNum;
-            vector<int> selectedIndices;
-            while (iss >> qNum) {
-                auto it = indexByNumber.find(qNum);
-                if (it != indexByNumber.end()) {
-                    selectedIndices.push_back(it->second);
-                } else {
-                    // ignore invalid numbers silently, or could print a message
-                }
-            }
-
-            if (selectedIndices.empty()) {
-                cout << "\n" << center_line("No valid question numbers entered.") << "\n\n";
-                cout << center_line("Press ENTER to return to menu...");
-                string tmp;
-                getline(cin, tmp);
-            } else {
-                run_quiz_on_indices(selectedIndices, questions, gen);
-            }
-        } else {
-            // Invalid choice
-            cout << "\n" << center_line("Invalid choice. Press ENTER to try again...") << "\n";
-            string tmp;
-            getline(cin, tmp);
-        }
-    }
-
-    return 0;
-}
+96) The Sarbanes-Oxley Act called for ________.
+A) increased pollution control measures from the government
+B) more disclosure and transparency of corporate financial information
+C) limited accountability of directors and executives of corporates
+D) more social contribution from companies in the United States
+Answer:  B
+Diff: 2
+AACSB:  Reflective thinking
+Learning Obj.:  LO 18.5: Discuss contemporary issues in control
+Classification:  Concept
