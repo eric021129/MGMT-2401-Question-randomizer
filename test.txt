@@ -1,867 +1,350 @@
-Management, 13e (Robbins)
-Chapter 14   Managing Communication
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <regex>
+#include <algorithm>
+#include <numeric>
+#include <random>
+#include <cctype>
+#include <sstream>
+#include <cstdlib>
+#include <unordered_map>
 
-1) Good communication occurs only when the recipient ________.
-A) agrees with the sender's message
-B) acknowledges the message
-C) understands the speaker's meaning
-D) makes eye contact with the speaker
-Answer:  C
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Concept
+using namespace std;
 
-2) For communication to be successful, meaning must be imparted and ________.
-A) received by the other person
-B) acknowledged by the receiver
-C) feedback must be established
-D) understood by the receiver
-Answer:  D
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Concept
+// Adjust to your terminal width
+const int TERM_WIDTH = 80;
 
-3) In which of the following cases has communication occurred?
-A) Gary updates his blog regularly, even though no one reads it.
-B) Brian attends all the Algebra lectures, but is unable to understand the subject.
-C) Jen has sent an urgent e-mail to her Japanese colleague, but a translator is not yet available.
-D) Ana tells her manager that she needs a new computer, but he says that the company can't afford it.
-Answer:  D
-Diff: 2
-AACSB:  Written and oral communication
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Application
+// ---- Data structure for a question ----
+struct Question {
+    int number;
+    string text;              // question text (without "1)")
+    vector<string> choices;   // lines like "A) ...", "B) ...", etc.
+    char answer;              // 'A'..'D' (or other single letters if needed)
+};
 
- 
-4) ________ consists of all the patterns, networks, and systems of communication within an organization.
-A) The grapevine
-B) Interpersonal communication
-C) Organizational communication
-D) Formal communication
-Answer:  C
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Concept
-5) George prepares a memorandum explaining the objectives of a newly created work team that he is expected to manage, and makes sure it reaches each team member. He is involved in ________.
-A) deciphering the message
-B) organizational communication
-C) lateral communication
-D) decoding the message
-Answer:  B
-Diff: 1
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Application
+// ---- Utility: clear screen ----
+void clearScreen() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
 
-6) When a communication requires employees to follow their job description, or to comply with company policies, communication is being used to ________.
-A) control
-B) motivate
-C) provide a release for emotional expression
-D) persuade
-Answer:  A
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Concept
+// ---- Word wrapping ----
+vector<string> wrap_text(const string& text, int maxWidth) {
+    vector<string> lines;
+    istringstream iss(text);
+    string word;
+    string line;
 
- 
-7) Amber has called her work group together to assign tasks for the day.  In this instance, Amber is using communication to ________.
-A) control behavior
-B) provide feedback
-C) express emotions
-D) challenge her employees
-Answer:  A
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Application
+    while (iss >> word) {
+        if (line.empty()) {
+            line = word;
+        } else {
+            if ((int)line.size() + 1 + (int)word.size() <= maxWidth) {
+                line += " " + word;
+            } else {
+                lines.push_back(line);
+                line = word;
+            }
+        }
+    }
 
-8) In which of the following cases is communication used to control employee behavior?
-A) Sandy tells Mitch that she's happy with the progress he's making.
-B) Glenn lets Ann know that the deadline for her project has been postponed.
-C) Jan informs Sara that she must follow the dress code at work.
-D) Chris gives Jason tips on how to improve his performance.
-Answer:  C
-Diff: 1
-AACSB:  Written and oral communication
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Application
-9) Alan has just given his subordinates a very difficult project. Now he is telling them he has every confidence they will be successful.  Allan is using communication to ________.
-A) inspire
-B) motivate
-C) control
-D) manipulate
-Answer:  B
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Application
+    if (!line.empty()) {
+        lines.push_back(line);
+    }
 
- 
-10) Pat manages the customer care department of her firm. She is very happy with her team of 15 customer care representatives who've all been consistently performing well. Customer feedback was impressive and Pat is planning to give them good bonuses this time around. As a manager, Pat believes it is important to let your subordinates know when you are happy with their work. She does so, and also calls a meeting to discuss what they can do to improve further. Pat is using communication for ________.
-A) decision making
-B) negotiation
-C) motivation
-D) expressing emotion
-Answer:  C
-Diff: 1
-AACSB:  Written and oral communication
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Application
+    return lines;
+}
 
-11) Bonnie has had a bad day.  She is venting to her supervisor about her problems.  Bonnie is using communication ________.
-A) to control behavior
-B) to motivate her supervisor to take action
-C) to express her emotions
-D) to inform her supervisor of her personal problems
-Answer:  C
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Application
+// ---- Center one line ----
+string center_line(const string& s) {
+    if ((int)s.size() >= TERM_WIDTH) return s;
+    int padding = (TERM_WIDTH - static_cast<int>(s.size())) / 2;
+    return string(padding, ' ') + s;
+}
 
-12) Brandon is telling his coworkers what he learned at the technical seminar he recently attended.  Brandon is using communication to ________.
-A) disseminate
-B) inform
-C) regale
-D) motivate
-Answer:  B
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.1: Define the nature and function of communication
-Classification:  Application
-18) During the communication process, the message is converted to a symbolic form. This process is called ________.
-A) decoding
-B) encoding
-C) deciphering
-D) expanding
-Answer:  B
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
+// ---- Print block centered (with wrapping) ----
+void print_centered_wrapped(const string& text) {
+    int wrapWidth = TERM_WIDTH - 4;
+    vector<string> wrapped = wrap_text(text, wrapWidth);
+    for (const auto& line : wrapped) {
+        cout << center_line(line) << '\n';
+    }
+}
 
- 
-19) The process through which the symbols of a message are translated by the receiver into a form that he or she can understand is called ________.
-A) decoding
-B) encoding
-C) reinstating
-D) expanding
-Answer:  A
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
-20) Disturbances that interfere with the transmission, receipt, or feedback of a message are called ________.
-A) screens
-B) filters
-C) distractors
-D) noise
-Answer:  D
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
+// ---- Print block left-indented (with wrapping) ----
+void print_left_wrapped(const string& text, int indent = 4) {
+    int wrapWidth = TERM_WIDTH - indent - 2; // a little margin on the right
+    vector<string> wrapped = wrap_text(text, wrapWidth);
+    string pad(indent, ' ');
+    for (const auto& line : wrapped) {
+        cout << pad << line << '\n';
+    }
+}
 
-21) Which of the following is an example of noise?
-A) sending unsolicited sales messages to prospects
-B) adding your contact information at the end of an e-mail message
-C) leaving a message on the answering machine when you cannot reach someone
-D) thinking about the party you attended last night while sitting in a lecture
-Answer:  D
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Application
+// ---- Run quiz on a given set of question indices ----
+void run_quiz_on_indices(const vector<int>& initialIndices,
+                         const vector<Question>& questions,
+                         mt19937& gen) {
+    if (initialIndices.empty()) {
+        cout << "\n" << center_line("No questions selected.") << "\n\n";
+        cout << center_line("Press ENTER to return to menu...");
+        string tmp;
+        getline(cin, tmp);
+        return;
+    }
 
-22) George has prepared a memorandum explaining the objectives of the work team. Some of the production workers have come to see George and ask for clarification about the memorandum. This represents the ________ aspect of the communication process.
-A) encoding
-B) channeling
-C) filtering
-D) feedback
-Answer:  D
-Diff: 1
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Application
+    vector<int> current = initialIndices;
 
-23) The purchasing manager assigned to the team had already worked with Dan in the past. However, a difference of opinion had soured their relationship. As a result, the purchasing manager is unable to objectively evaluate and appreciate the various aspects of the current project described in the memorandum Dan prepared. This is an example of ________.
-A) noise
-B) framing
-C) filtering
-D) distraction
-Answer:  A
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Application
-24) Which of the following is true for the communication process?
-A) The decoding process takes place within the channel.
-B) Noise cannot affect the encoding of the message.
-C) Encoding takes place before the message reaches the medium.
-D) The sender decodes the message and then transmits it.
-Answer:  C
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
+    while (!current.empty()) {
+        shuffle(current.begin(), current.end(), gen);
+        vector<int> wrong;
 
-25) Adam has to tell the members of his department that the office timings have changed from flexible timings to a strict nine-to-five day. He calls a meeting to explain the change. Participants begin arguing and asking multiple questions about the new timing policy. The next day, Adam realizes that most people still do not have a clear idea about the change, as a result of the confusion at the meeting. Which of the following explains why the message was not understood?
-A) The sender did not decode the message appropriately.
-B) The recipients did not encode the message correctly.
-C) The noise in the process interfered with the transmission of the message.
-D) The channel was not appropriate for the delivery of this message.
-Answer:  C
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Application
+        int totalInRound = static_cast<int>(current.size());
+        int remainingInRound = totalInRound;
 
- 
-26) Laura sent a text message to Betty telling her that she would come by to pick her up after work so they could go shopping. Betty, however, made other plans for the evening thinking Laura was talking about going shopping the next day. Which of the following best explains what went wrong with the communication?
-A) Laura used a wrong channel of communication.
-B) There was too much noise in the room when Betty read the message.
-C) Betty decoded the message incorrectly.
-D) The complexity capacity of text messaging is poor.
-Answer:  C
-Diff: 2
-AACSB:  Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Application
+        for (int idx : current) {
+            clearScreen();
 
-27) The final link in the communication process is ________.
-A) encoding
-B) decoding
-C) receiving
-D) feedback
-Answer:  D
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
-28) Complexity capacity refers to the degree to which the communication method ________.
-A) offers a reasonable assurance of confidentiality
-B) makes a simple message seem more complex
-C) effectively processes complicated messages
-D) offers quick and accurate feedback
-Answer:  C
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
+            const Question& q = questions[idx];
 
-29) Which of the following describes the number of different messages that can be transmitted using a particular method of communication?
-A) complexity capacity
-B) breadth potential
-C) scanability
-D) encoding ease
-Answer:  B
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
+            cout << "\n\n";
+            // show how many questions are left in THIS round
+            {
+                ostringstream prog;
+                prog << "Questions left this round: "
+                     << remainingInRound << "/" << totalInRound;
+                cout << center_line(prog.str()) << "\n\n";
+            }
 
-30) Which of the following attributes of a communication method will be the most important for a scientist who has to send large amounts of data to a colleague?
-A) complexity capacity
-B) feedback
-C) formality
-D) interpersonal warmth
-Answer:  A
-Diff: 1
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Application
+            string sep(40, '=');
+            cout << center_line(sep) << '\n';
 
-31) When a sender evaluates a communication method to judge scanability, he is checking if ________.
-A) the method can easily transmit a large number of messages
-B) the method allows recipients to process complex messages effectively
-C) the method adequately conveys personal warmth
-D) the recipient can easily browse the message for relevant information
-Answer:  D
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
-32) CISCO's Unified Personal Communicator allows fast and easy access to voice, video, instant messaging, web conferencing, voicemail, and presence capabilities through a single, multimedia interface on a PC or Mac. Which of the following aspects of communication problems does this personal communicator address?
-A) security concerns arising from the use of the Internet
-B) time-space constraint
-C) decoding errors
-D) encoding errors
-Answer:  B
-Diff: 2
-AACSB:  Written and oral communication; Information technology
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Application
+            ostringstream title;
+            title << "Question " << q.number;
+            cout << center_line(title.str()) << '\n';
 
- 
-33) Which of the following is true of nonverbal communication?
-A) It is synonymous with body language.
-B) It carries greater impact than verbal communication.
-C) It is absent in spoken communication.
-D) It is involuntary; it cannot be used deliberately.
-Answer:  B
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
+            cout << center_line(sep) << "\n\n";
 
-34) Which of the following methods of communication should be used when the sender requires quick and accurate feedback?
-A) voicemail
-B) face-to-face
-C) e-mail
-D) instant messaging
-Answer:  B
-Diff: 3
-AACSB:  Reflective thinking; Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Application
+            // Question text (centered, wrapped)
+            print_centered_wrapped(q.text);
 
-35) Which of the following methods of communication offers high scanability?
-A) publications
-B) face-to-face communication
-C) meetings
-D) voice mail
-Answer:  A
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.2: Compare and contrast methods of interpersonal communication
-Classification:  Concept
+            // Blank line between question and choices
+            cout << '\n';
 
- 
-44) The accountant told Ellen that he had difficulty understanding some of the technical terms used in her memorandum. These technical terms are commonly known as ________.
-A) encoding
-B) vernacular
-C) techspeak
-D) jargon
-Answer:  D
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Application
-45) ________ is the deliberate manipulation of information to make it appear more favorable to the receiver.
-A) Framing
-B) Encoding
-C) Screening
-D) Filtering
-Answer:  D
-Diff: 3
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Concept
+            // Choices (left, slightly indented)
+            for (const auto& choiceLine : q.choices) {
+                print_left_wrapped(choiceLine);
+            }
 
-46) When a person tells his or her manager what the manager wants to hear, which of the following barriers to effective interpersonal communication is the person using?
-A) filtering
-B) selective perception
-C) feedback
-D) defensiveness
-Answer:  A
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Concept
+            cout << "\n";
+            cout << center_line("Your answer (A/B/C/D): ");
 
- 
-47) Which of the following is true of filtering?
-A) Filtering aids effective communication by making a message more favorable to a receiver.
-B) The more vertical levels in an organization, the more opportunities there are for filtering.
-C) Filtering occurs at the individual level; the organization cannot encourage or discourage it.
-D) The use of e-mail increases filtering because communication is more direct.
-Answer:  B
+            string userInput;
+            getline(cin, userInput);
 
-48) During her performance evaluation, Cindy omitted a few of the details about her problems with her subordinates because she was afraid he supervisor would think her unfit for management.  This is an example of ________.
-A) lying by omission
-B) framing
-C) self-advancement
-D) filtering
-Answer:  D
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Application
-49) Sarah needs funding to research the efficacy of a certain drug for the treatment of cancer. Though her initial trials have been inconclusive, Sarah is sure that the drug will prove to be effective. However, the organizations she plans to approach for funding will not be very impressed with the results of the previous trials and may withhold funding. Sarah has to structure her proposal in such a way that she emphasizes the positives about the drug and minimizes the negative information. Which of the following best describes Sarah's technique of writing her proposal?
-A) framing
-B) filtering
-C) emotional appeal
-D) information overload
-Answer:  B
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Application
+            while (userInput.empty()) {
+                cout << center_line("Please enter A, B, C, or D: ");
+                getline(cin, userInput);
+            }
 
- 
-50) A(n) ________ occurs when the amount of data provided exceeds the recipient's processing capacity.
-A) perceptual barrier
-B) information overload
-C) conceptual block
-D) physical barrier
-Answer:  B
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Concept
+            char userAns = toupper(static_cast<unsigned char>(userInput[0]));
 
-51) Jargon is ________.
-A) the capacity of a communication method to process complex messages
-B) a technique for deliberate manipulation of information to make it appear more favorable to the receiver
-C) specialized terminology that members of a group use to communicate among themselves
-D) a technique that increases the breadth potential of a communication method
-Answer:  C
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Concept
-52) During the presentation Sarah explained that the reason for downsizing was the recession which was hitting the company badly. However, the fact of the matter was that the company had not yet experienced any loss of revenues but were anticipating bad days ahead, which could eventually lead to mass layoffs. This is an example of the ________ aspect of the communication process.
-A) framing
-B) filtering
-C) selective perception
-D) deception
-Answer:  B
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Application
+            if (userAns == q.answer) {
+                cout << '\n' << center_line("CORRECT!") << '\n';
+            } else {
+                ostringstream msg;
+                msg << "WRONG! Correct answer: " << q.answer;
+                cout << '\n' << center_line(msg.str()) << '\n';
+                wrong.push_back(idx);
+            }
 
- 
-53) By the time that Sandra had finished the presentation to the employees, she had spoken for one and one-half hours, shown 14 visual aids, and no one asked a question. The employees were probably dealing with which of the following barriers to effective communication?
-A) information overload
-B) selective perception
-C) defensiveness
-D) cultural constraints
-Answer:  A
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Application
+            cout << '\n' << center_line("Press ENTER to continue...");
+            getline(cin, userInput); // pause
 
-54) As the employees began to leave the meeting room, some were overheard grumbling that those at the top were just profiteers, that it didn't make any difference to Leona if employees lost their jobs. Which barrier to effective communications do these statements represent?
-A) language
-B) information overload
-C) defensiveness
-D) filtering
-Answer:  C
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Application
-55) Which of the following is a way for managers to overcome the barriers to communication?
-A) feedback
-B) decoding
-C) encoding
-D) filtering
-Answer:  A
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Concept
+            remainingInRound--;
+        }
 
- 
-56) Listening is an active search for meaning, whereas ________ is passive.
-A) speaking
-B) encoding
-C) decoding
-D) hearing
-Answer:  D
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Concept
+        clearScreen();
 
-57) Listening for full meaning without making premature judgments or interpretations is called ________.
-A) passive listening
-B) empathic listening
-C) active listening
-D) decoding
-Answer:  C
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Concept
+        if (wrong.empty()) {
+            cout << "\n\n" << center_line("Great job! You answered all selected questions correctly.") << "\n\n";
+            cout << center_line("Press ENTER to return to menu...");
+            string tmp;
+            getline(cin, tmp);
+            break;
+        } else {
+            // Show which question NUMBERS were wrong
+            cout << "\n\n" << center_line("You got the following questions wrong:") << "\n\n";
 
-58) Which of the following is true for active listeners?
-A) They should avoid making eye contact and nodding as this will distract the speaker.
-B) They should not interrupt the speaker, but should feel free to ask questions about the topic.
-C) They should listen for full meaning and avoid paraphrasing what the speaker is saying.
-D) Developing empathy for the speaker is not advised as it proves an emotional barrier to listening.
-Answer:  B
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Concept
- 
-59) Which of the following helps an individual to understand the actual content of a message?
-A) antipathy
-B) empathy
-C) apathy
-D) sympathy
-Answer:  B
-Diff: 3
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.3: Identify barriers to effective interpersonal communication and how to overcome them
-Classification:  Concept
+            // Build a single line like: "14, 15, 16"
+            ostringstream list;
+            for (size_t i = 0; i < wrong.size(); ++i) {
+                if (i > 0) list << ", ";
+                list << questions[wrong[i]].number;
+            }
+            cout << center_line(list.str()) << "\n\n";
 
+            cout << center_line("Press ENTER to retry these questions...");
+            string tmp;
+            getline(cin, tmp);
 
-64) When a manager asks an employee to complete a task, he or she is using ________ communication.
-A) upward
-B) lateral
-C) informal
-D) formal
-Answer:  D
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
- 
-65) Organizational communication that is not defined by the organization's structural hierarchy is known as ________ communication.
-A) external
-B) passive
-C) informal
-D) controlled
-Answer:  C
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+            current = wrong; // next round: only wrong questions
+        }
+    }
+}
 
-66) The ________ communication system within an organization permits employees to satisfy their need for social interaction with their peers.
-A) informal
-B) social
-C) formal
-D) organizational
-Answer:  A
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+int main() {
+    // ---- Load questions from file ----
+    ifstream in("test.txt");
+    if (!in) {
+        cerr << "Error: could not open test.txt\n";
+        return 1;
+    }
 
-67) Downward communication is used ________.
-A) by employees to give managers progress reports
-B) to coordinate and evaluate employees
-C) between employees at the same organizational level
-D) between people of different departments and organizational levels
-Answer:  B
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+    vector<Question> questions;
+    unordered_map<int, int> indexByNumber; // maps question number -> index in questions
 
-68) ________ communication is communication that flows from a manager to his employees.
-A) Diagonal
-B) Upward
-C) Downward
-D) Horizontal
-Answer:  C
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
- 
-69) Jon is the manager of the Finance department. He has to inform the employees in the department about the introduction of a new analytical software and the resultant changes in procedures. Which of the following types of communication does he use?
-A) upward
-B) downward
-C) lateral
-D) diagonal
-Answer:  B
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
+    regex questionRegex(R"(^\s*(\d+)\)\s*(.*\S)\s*)");  // "1) ... "
+    regex choiceRegex(R"(^\s*([A-Z])\)\s+(.+))");       // "A) text..."
+    regex answerRegex(R"(^\s*Answer:\s*([A-Z])\s*)");   // "Answer:  C"
+    regex answerInlineRegex(R"(Answer:\s*([A-Z]))");    // Answer inside a line
 
-70) In an effort to improve communication within the accounts department of a large organization, the department head puts a suggestion box at the door and invites employees to communicate their thoughts, ideas, concerns, or grievances to the managers in the department. Which of the following methods of communication is he encouraging?
-A) upward
-B) diagonal
-C) downward
-D) lateral
-Answer:  A
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
+    string line;
+    while (getline(in, line)) {
+        smatch qMatch;
+        if (regex_match(line, qMatch, questionRegex)) {
+            Question q;
+            q.number = stoi(qMatch[1].str());
+            q.text = qMatch[2].str();
+            q.choices.clear();
+            q.answer = '?';
 
-71) ________ communication keeps managers aware of how employees feel about their jobs, their coworkers, and the organization in general.
-A) Downward
-B) Horizontal
-C) Vertical
-D) Upward
-Answer:  D
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+            // Read following lines for choices and answer
+            while (getline(in, line)) {
+                smatch aMatch, cMatch;
 
- 
-72) The vice president wrote a letter to the employees announcing the opening of a new production facility. This is an example of which type of organizational communication?
-A) horizontal
-B) formal
-C) lateral
-D) informal
-Answer:  B
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
-73) When Sam went to the human resource manager and applied for transfer to the new facility, he was participating in which type of organizational communication?
-A) formal
-B) downward
-C) horizontal
-D) lateral
-Answer:  A
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
+                // Check if this line contains "Answer:" anywhere
+                size_t pos = line.find("Answer:");
+                if (pos != string::npos) {
+                    // Part before "Answer:" might be a choice
+                    string before = line.substr(0, pos);
+                    string ansPart = line.substr(pos);
 
-74) Many production employees began to talk among themselves about whether they wanted to transfer to a new production facility in a neighboring town.  What type of communication is this?
-A) diagonal
-B) formal
-C) lateral
-D) downward
-Answer:  C
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
+                    // If "before" looks like a choice (A) ...), keep it
+                    if (regex_match(before, cMatch, choiceRegex)) {
+                        q.choices.push_back(cMatch[0].str());
+                    }
 
-75) Which of the following is an example of lateral communication?
-A) George informs his superior about the progress of the new project.
-B) Brian talks to his teammate about a change in project specifications.
-C) Richard penalizes John for not following the company dress code.
-D) Paul tells the CEO about the low morale in his department.
-Answer:  B
-Diff: 1
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
+                    // Parse the answer from the part starting at "Answer:"
+                    if (regex_match(ansPart, aMatch, answerRegex)) {
+                        q.answer = aMatch[1].str()[0];
+                    } else if (regex_search(ansPart, aMatch, answerInlineRegex)) {
+                        q.answer = aMatch[1].str()[0];
+                    }
 
-76) When Sam, a production supervisor spoke to the human resources manager about transferring to the new production facility, he was involved in which type of organizational communication?
-A) diagonal
-B) upward
-C) horizontal
-D) lateral
-Answer:  A
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
-77) Cross-functional teams rely heavily on ________ communication, which can be problematic if their managers are not kept informed about the decisions.
-A) diagonal
-B) upward
-C) vertical
-D) lateral
-Answer:  D
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+                    // Done with this question
+                    break;
+                }
 
-78) When an organization has an interest in increasing the efficiency and speed of communication between managers at different levels and in different departments, then ________.
-A) upward communication works best
-B) diagonal communication should be used
-C) lateral communication is ideal
-D) upward communication works the fastest
-Answer:  B
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+                // If not an answer line, maybe it's a normal choice line
+                if (regex_match(line, cMatch, choiceRegex)) {
+                    q.choices.push_back(cMatch[0].str());
+                }
+                // Other lines (Diff, AACSB, etc.) are ignored
+            }
 
- 
-79) In the ________ communication network, communication flows according to the formal organizational hierarchy, both downward and upward.
-A) chain
-B) linked
-C) wheel
-D) horizontal
-Answer:  A
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+            if (q.answer == '?') {
+                cerr << "Warning: No answer found for question " << q.number << "\n";
+            }
 
-80) In a(n) ________ communication network, all communication passes through a clearly identifiable leader to the others in a team and upward from team members to the leader.
-A) wheel
-B) all-channel
-C) chain
-D) circular
-Answer:  A
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
-81) When MediFax was a small company, information flowed freely from the sales force to all areas of the home office. This most closely represents the ________.
-A) wheel network
-B) chain network
-C) all-channel network
-D) informal network
-Answer:  C
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
+            int idx = static_cast<int>(questions.size());
+            questions.push_back(q);
+            indexByNumber[q.number] = idx;
+        }
+    }
 
- 
-82) Once MediFax grew and became more mechanistic, management insisted that information flow vertically along the lines of authority. This is most representative of the ________ communications network.
-A) wheel
-B) chain
-C) all-channel
-D) circular
-Answer:  B
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
+    in.close();
 
-83) Rick believes that it might be more effective if incoming market-based information and outgoing responses and directions were to flow through a central figure, the regional sales manager for each region. He, therefore, prefers the ________ network for communication.
-A) wheel
-B) chain
-C) all-channel
-D) informal
-Answer:  A
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
+    if (questions.empty()) {
+        cout << "No questions found in test.txt\n";
+        return 0;
+    }
 
-84) In the all-channel network, communication flows ________.
-A) downward from a strong leader to his subordinates in the work group
-B) in a parallel fashion until all of the members of a work group have been informed
-C) freely among all members of a formal work team
-D) through the grapevine
-Answer:  C
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
- 
-85) If a company is concerned with achieving high member satisfaction for all the participants in a network, which of the following communication networks is best?
-A) chain network
-B) horizontal network
-C) wheel network
-D) all-channel network
-Answer:  D
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+    random_device rd;
+    mt19937 gen(rd());
 
-86) Over the years, managers at Wilson's Retail have discovered that the sales staff in the retail areas have the best insights into what customers want and how they shop. Wilson's uses these insights to design its retail spaces and decide which products to stock. To make the sharing of information easier, Wilson's encourages an open communication network, where information flows freely between and among staff and managers. Which of the following communication networks does Wilson's use?
-A) chain
-B) wheel
-C) all-channel
-D) downward
-Answer:  C
-Diff: 2
-AACSB:  Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+    // ---- Main menu loop ----
+    while (true) {
+        clearScreen();
 
-87) An organization's grapevine works as ________.
-A) a method for managers to communicate official policy
-B) a method for management to control the dissemination of information
-C) both a formal and an informal communication method
-D) a filter and a feedback mechanism for managers
-Answer:  D
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+        cout << "\n\n";
+        cout << center_line("========================================") << "\n";
+        cout << center_line("      Multiple Choice Practice App      ") << "\n";
+        cout << center_line("========================================") << "\n\n";
 
- 
-88) Because rumors that flow along the grapevine can never be eliminated entirely, managers can minimize the negative consequences of rumors by ________.
-A) ignoring them completely
-B) communicating openly and honestly with employees
-C) encouraging an all-channel communication network
-D) using filtering wherever possible
-Answer:  B
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
-89) Which of the following is true for organizational communication?
-A) It uses formal but not informal communication techniques.
-B) It includes informal communication via the grapevine.
-C) Information flows according to the organization's chain of command.
-D) It does not include interpersonal communication.
-Answer:  B
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+        cout << center_line("1) Solve random questions (all)") << "\n";
+        cout << center_line("2) Solve specified questions") << "\n";
+        cout << center_line("Q) Quit") << "\n\n";
 
-90) In order to increase face-to-face communication among employees, the workplace design should ________.
-A) maximize visibility and density
-B) maximize visibility and minimize density
-C) minimize visibility and density
-D) minimize visibility and maximize density
-Answer:  A
-Diff: 2
-AACSB:  Reflective thinking; Written and oral communication
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Concept
+        cout << center_line("Select an option: ");
 
-91) Selenius Inc. develops and tests software products. The work calls for a lot of collaboration among employees, who frequently brainstorm and bounce ideas off each other. Which of the following workplace designs will best suit Selenius' requirements?
-A) an open workplace
-B) closed cubicles
-C) high partitions
-D) individual offices
-Answer:  A
-Diff: 2
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Application
+        string choiceLine;
+        getline(cin, choiceLine);
+        char choice = choiceLine.empty() ? '\0'
+                                         : toupper(static_cast<unsigned char>(choiceLine[0]));
 
-92) Cartoonist Scott Adams, author of the Dilbert comic, writes of "cubicle cities," large areas with innumerable employees packed into individual workspaces separated by partial walls.  In this workplace design, ________.
-A) privacy is assured.
-B) density is increased
-C) visibility is high
-D) collaboration is unlikely to happen
-Answer:  B
-Diff: 3
-AACSB:  Written and oral communication; Analytical thinking
-Learning Obj.:  LO 14.4: Explain how communication can flow most effectively in organizations
-Classification:  Analytical
-105) A(n) ________ is a location where Internet users can gain wireless access to the Internet.
-A) extranet
-B) LAN
-C) intranet
-D) Wi-Fi hot spot
-Answer:  D
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication; Information technology
-Learning Obj.:  LO 14.5: Describe how technology affects managerial communication and organizations
-Classification:  Concept
+        if (choice == 'Q') {
+            clearScreen();
+            cout << "\n\n" << center_line("Goodbye, and good luck on your exam!") << "\n\n";
+            break;
+        } else if (choice == '1') {
+            // Mode 1: solve all questions in random order
+            vector<int> allIndices(questions.size());
+            iota(allIndices.begin(), allIndices.end(), 0);
+            run_quiz_on_indices(allIndices, questions, gen);
+        } else if (choice == '2') {
+            // Mode 2: solve specified questions
+            clearScreen();
+            cout << "\n\n";
+            cout << center_line("Enter question numbers separated by spaces") << "\n";
+            cout << center_line("Example: 1 3 5 7 10") << "\n\n";
+            cout << center_line("Your input: ");
 
-106) Which of the following is a disadvantage of using IT in organizational communication?
-A) economic drawbacks
-B) geographic constraints
-C) psychological costs
-D) time constraints
-Answer:  C
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication; Information technology
-Learning Obj.:  LO 14.5: Describe how technology affects managerial communication and organizations
-Classification:  Concept
+            string numsLine;
+            getline(cin, numsLine);
 
-108) Though IT has improved organizational communications in recent years, ________ remains a major concern.
-A) timeliness
-B) security
-C) cost
-D) breadth potential
-Answer:  B
-Diff: 1
-AACSB:  Reflective thinking; Written and oral communication; Information technology
-Learning Obj.:  LO 14.6: Discuss contemporary issues in communication
-Classification:  Concept
+            istringstream iss(numsLine);
+            int qNum;
+            vector<int> selectedIndices;
+            while (iss >> qNum) {
+                auto it = indexByNumber.find(qNum);
+                if (it != indexByNumber.end()) {
+                    selectedIndices.push_back(it->second);
+                } else {
+                    // ignore invalid numbers silently, or could print a message
+                }
+            }
 
-109) In her personal blog, Emily posted gossip about her coworkers and information about the product development project she was currently working on.  All statements were true ________.
-A) but no harm can come from them because they are only on the Internet
-B) so her coworkers cannot complain about her posts
-C) so Emily's employer cannot take any adverse action against her
-D) but Emily exposed sensitive and potentially embarrassing information
-Answer:  D
-Diff: 3
-AACSB:  Written and oral communication; Application of knowledge
-Learning Obj.:  LO 14.6: Discuss contemporary issues in communication
-Classification:  Application
+            if (selectedIndices.empty()) {
+                cout << "\n" << center_line("No valid question numbers entered.") << "\n\n";
+                cout << center_line("Press ENTER to return to menu...");
+                string tmp;
+                getline(cin, tmp);
+            } else {
+                run_quiz_on_indices(selectedIndices, questions, gen);
+            }
+        } else {
+            // Invalid choice
+            cout << "\n" << center_line("Invalid choice. Press ENTER to try again...") << "\n";
+            string tmp;
+            getline(cin, tmp);
+        }
+    }
+
+    return 0;
+}

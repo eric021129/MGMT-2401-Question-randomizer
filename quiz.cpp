@@ -2,90 +2,168 @@
 #include <fstream>
 #include <string>
 #include <vector>
-#include <utility>
 #include <regex>
 #include <algorithm>
 #include <numeric>
 #include <random>
 #include <cctype>
+#include <sstream>
+#include <cstdlib>
 
 using namespace std;
 
-// Helper to trim trailing newline characters from block when printing (optional)
-string rtrim_newlines(string s) {
-    while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) {
-        s.pop_back();
+// Adjust to your terminal width
+const int TERM_WIDTH = 80;
+
+// ---- Data structure for a question ----
+struct Question {
+    int number;
+    string text;              // question text (without "1)")
+    vector<string> choices;   // lines like "A) ...", "B) ...", etc.
+    char answer;              // 'A'..'D'
+};
+
+// ---- Utility: clear screen ----
+void clearScreen() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+// ---- Word wrapping ----
+vector<string> wrap_text(const string& text, int maxWidth) {
+    vector<string> lines;
+    istringstream iss(text);
+    string word;
+    string line;
+
+    while (iss >> word) {
+        if (line.empty()) {
+            line = word;
+        } else {
+            if ((int)line.size() + 1 + (int)word.size() <= maxWidth) {
+                line += " " + word;
+            } else {
+                lines.push_back(line);
+                line = word;
+            }
+        }
     }
-    return s;
+
+    if (!line.empty()) {
+        lines.push_back(line);
+    }
+
+    return lines;
+}
+
+// ---- Center one line ----
+string center_line(const string& s) {
+    if ((int)s.size() >= TERM_WIDTH) return s;
+    int padding = (TERM_WIDTH - static_cast<int>(s.size())) / 2;
+    return string(padding, ' ') + s;
+}
+
+// ---- Print block centered (with wrapping) ----
+void print_centered_wrapped(const string& text) {
+    int wrapWidth = TERM_WIDTH - 4;
+    vector<string> wrapped = wrap_text(text, wrapWidth);
+    for (const auto& line : wrapped) {
+        cout << center_line(line) << '\n';
+    }
+}
+
+// ---- Print block left-indented (with wrapping) ----
+void print_left_wrapped(const string& text, int indent = 4) {
+    int wrapWidth = TERM_WIDTH - indent - 2; // a little margin on the right
+    vector<string> wrapped = wrap_text(text, wrapWidth);
+    string pad(indent, ' ');
+    for (const auto& line : wrapped) {
+        cout << pad << line << '\n';
+    }
 }
 
 int main() {
-    // 1. Open test.txt
     ifstream in("test.txt");
     if (!in) {
-        cerr << "Error: could not open test.txt" << endl;
+        cerr << "Error: could not open test.txt\n";
         return 1;
     }
 
-    // 2. Parse questions and answers into two vectors
-    vector<pair<int, string>> questions;  // {Q number, "question + choices"}
-    vector<pair<int, char>> answers;      // {Q number, 'A'..'D'}
+    vector<Question> questions;
 
-    regex questionRegex(R"(^\s*(\d+)\)\s*(.*\S)\s*)");  // e.g. "106) Which..."
-    regex choiceRegex(R"(^\s*[A-Z]\)\s+.*)");           // e.g. "A) economic..."
-    regex answerRegex(R"(^\s*Answer:\s*([A-Z])\s*)");   // e.g. "Answer:  C"
+    regex questionRegex(R"(^\s*(\d+)\)\s*(.*\S)\s*)");  // "1) ... "
+    regex choiceRegex(R"(^\s*([A-Z])\)\s+(.+))");       // "A) text..."
+    regex answerRegex(R"(^\s*Answer:\s*([A-Z])\s*)");   // "Answer:  C"
+    regex answerInlineRegex(R"(Answer:\s*([A-Z]))");    // Answer inside a line
 
     string line;
-
     while (getline(in, line)) {
         smatch qMatch;
-        // Detect start of a question like "106) ..."
         if (regex_match(line, qMatch, questionRegex)) {
-            int qNum = stoi(qMatch[1].str());
-            string qText = qMatch[2].str();   // text after "106)"
+            Question q;
+            q.number = stoi(qMatch[1].str());
+            q.text = qMatch[2].str();
+            q.choices.clear();
+            q.answer = '?';
 
-            // Build block: question line + its choices
-            string block = qText + "\n";
-
-            char correctAnswer = '?';
-
-            // Read following lines for choices, then find "Answer:"
+            // Read following lines for choices and answer
             while (getline(in, line)) {
-                smatch aMatch;
+                smatch aMatch, cMatch;
 
-                // If this is the answer line, parse the answer and stop
-                if (regex_match(line, aMatch, answerRegex)) {
-                    correctAnswer = aMatch[1].str()[0]; // 'A','B','C',...
+                // Check if this line contains "Answer:" anywhere
+                size_t pos = line.find("Answer:");
+                if (pos != string::npos) {
+                    // Part before "Answer:" might be a choice
+                    string before = line.substr(0, pos);
+                    string ansPart = line.substr(pos);
+
+                    // If "before" looks like a choice (A) ...), keep it
+                    if (regex_match(before, cMatch, choiceRegex)) {
+                        q.choices.push_back(cMatch[0].str());
+                    }
+
+                    // Parse the answer from the part starting at "Answer:"
+                    if (regex_match(ansPart, aMatch, answerRegex)) {
+                        q.answer = aMatch[1].str()[0];
+                    } else if (regex_search(ansPart, aMatch, answerInlineRegex)) {
+                        q.answer = aMatch[1].str()[0];
+                    }
+
+                    // Done with this question
                     break;
                 }
 
-                // If the line looks like a choice (A) .., B) .. etc), keep it
-                if (regex_match(line, choiceRegex)) {
-                    block += line + "\n";
+                // If not an answer line, maybe it's a normal choice line
+                if (regex_match(line, cMatch, choiceRegex)) {
+                    q.choices.push_back(cMatch[0].str());
                 }
-                // Otherwise ignore lines like "Diff:", "AACSB:", etc.
+                // Other lines (Diff, AACSB, etc.) are ignored
             }
 
-            if (correctAnswer == '?') {
-                cerr << "Warning: No answer found for question " << qNum << endl;
+            if (q.answer == '?') {
+                cerr << "Warning: No answer found for question " << q.number << "\n";
             }
 
-            questions.push_back({qNum, block});
-            answers.push_back({qNum, correctAnswer});
+            questions.push_back(q);
         }
     }
 
     in.close();
 
     if (questions.empty()) {
-        cout << "No questions found in test.txt" << endl;
+        cout << "No questions found in test.txt\n";
         return 0;
     }
 
-    // 3. Quiz loop: ask questions in random order, repeat only wrong ones
+    int totalQuestions = static_cast<int>(questions.size());
+    vector<bool> solved(totalQuestions, false);
+    int solvedCount = 0;
 
-    // Indices into questions/answers vectors
-    vector<int> currentIndices(questions.size());
+    // indices into questions vector
+    vector<int> currentIndices(totalQuestions);
     iota(currentIndices.begin(), currentIndices.end(), 0);
 
     random_device rd;
@@ -95,44 +173,89 @@ int main() {
         shuffle(currentIndices.begin(), currentIndices.end(), gen);
         vector<int> wrongIndices;
 
+        // number of questions left in this round
+        int remainingInRound = static_cast<int>(currentIndices.size());
+
         for (int idx : currentIndices) {
-            int qNum = questions[idx].first;
-            string qBlock = questions[idx].second;
-            char correct = answers[idx].second;
+            clearScreen();
 
-            // Bold-looking separator line
-            cout << "\n\n========================================\n";
-            cout << "Question " << qNum << ":\n";
+            Question& q = questions[idx];
 
-            cout << rtrim_newlines(qBlock) << "\n";
+            cout << "\n\n";
+            // show how many questions are left (including current one)
+            string progress = "Questions left: " + to_string(remainingInRound) +
+                              "/" + to_string(totalQuestions);
+            cout << center_line(progress) << "\n\n";
 
-            cout << "Your answer (A/B/C/D): ";
+            string sep(40, '=');
+            cout << center_line(sep) << '\n';
+
+            ostringstream title;
+            title << "Question " << q.number;
+            cout << center_line(title.str()) << '\n';
+
+            cout << center_line(sep) << "\n\n";
+
+            // Question text (centered, wrapped)
+            print_centered_wrapped(q.text);
+
+            // Blank line between question and choices
+            cout << '\n';
+
+            // Choices (left, slightly indented)
+            for (const auto& choiceLine : q.choices) {
+                print_left_wrapped(choiceLine);
+            }
+
+            cout << "\n";
+            cout << center_line("Your answer (A/B/C/D): ");
+
             string userInput;
             getline(cin, userInput);
 
-            // If userInput is empty, reprompt once
             while (userInput.empty()) {
-                cout << "Please enter A, B, C, or D: ";
+                cout << center_line("Please enter A, B, C, or D: ");
                 getline(cin, userInput);
             }
 
             char userAns = toupper(static_cast<unsigned char>(userInput[0]));
 
-            if (userAns == correct) {
-                cout << "CORRECT!\n";
+            if (userAns == q.answer) {
+                if (!solved[idx]) {
+                    solved[idx] = true;
+                    solvedCount++;
+                }
+                cout << '\n' << center_line("CORRECT!") << '\n';
             } else {
-                cout << "WRONG! Correct answer: " << correct << "\n";
+                ostringstream msg;
+                msg << "WRONG! Correct answer: " << q.answer;
+                cout << '\n' << center_line(msg.str()) << '\n';
                 wrongIndices.push_back(idx);
             }
+
+            cout << '\n' << center_line("Press ENTER to continue...");
+            getline(cin, userInput); // pause
+
+            // one question just finished, so one fewer left in this round
+            remainingInRound--;
         }
 
         if (wrongIndices.empty()) {
-            cout << "\nGreat job! You answered all questions correctly.\n";
+            clearScreen();
+            cout << "\n\n" << center_line("Great job! You answered all questions correctly.") << "\n\n";
             break;
         } else {
-            cout << "\nYou got " << wrongIndices.size()
-                 << " question(s) wrong. Let's try those again.\n";
-            currentIndices = wrongIndices;  // next round: only wrong questions
+            clearScreen();
+            ostringstream msg;
+            msg << "You got " << wrongIndices.size()
+                << " question(s) wrong. Let's try those again.";
+            cout << "\n\n" << center_line(msg.str()) << "\n\n";
+
+            cout << center_line("Press ENTER to redo only the wrong questions...");
+            string dummy;
+            getline(cin, dummy);
+
+            currentIndices = wrongIndices;  // next round: only wrong ones
         }
     }
 
